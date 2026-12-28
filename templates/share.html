@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Share a mood song | Epochify{% endblock %}
+
+{% block content %}
+<section class="slide" data-name="Share"><div class="fit">
+<form method="post" class="panel form tight">
+  <h2>Share a mood song</h2>
+  {% include "messages.html" %}
+  <fieldset class="moods">
+    <legend class="hidden-title">Mood</legend>
+    {% for slug, item in moods.items() %}
+    <label><input type="radio" name="mood" value="{{ slug }}" required{% if slug == mood %} checked{% endif %}><span><b aria-hidden="true">{{ item[0] }}</b> {{ item[1] }}</span></label>
+    {% endfor %}
+  </fieldset>
+  <div class="pair">
+    <div><label for="title">Song</label>
+    <input id="title" name="title" maxlength="100" list="songs" autocomplete="off" value="{{ title }}" required>
+    <datalist id="songs"></datalist></div>
+    <div><label for="artist">Singer</label>
+    <input id="artist" name="artist" maxlength="100" value="{{ artist }}" required></div>
+  </div>
+  <label for="reason">Why this song? (optional)</label>
+  <input id="reason" name="reason" maxlength="140" value="{{ reason }}" placeholder="Only Epochify's owner sees this">
+  <button class="button">Share this song</button>
+  <p class="count">Up to 3 songs for each mood. <a href="{{ url_for("accounts.board") }}">See the mood board</a></p>
+</form>
+</div></section>
+
+{% endblock %}
+
+{% block script %}
+<script>
+  // Suggest songs we know while the visitor types, and fill in the singer
+  const titleBox = document.getElementById("title");
+  const list = document.getElementById("songs");
+  let typing, found = [];
+  titleBox.addEventListener("input", () => {
+    const pick = found.find((song) => `${song.title} - ${song.artist}` === titleBox.value);
+    if (pick) {
+      titleBox.value = pick.title;
+      document.getElementById("artist").value = pick.artist;
+      return;
+    }
+    clearTimeout(typing);
+    typing = setTimeout(async () => {
+      try {
+        found = await (await fetch("/moods/suggest?q=" + encodeURIComponent(titleBox.value))).json();
+        list.replaceChildren(...found.map((song) => new Option("", `${song.title} - ${song.artist}`)));
+      } catch {}
+    }, 300);
+  });
+</script>
+{% endblock %}

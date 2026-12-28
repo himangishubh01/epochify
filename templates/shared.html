@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "playlist_row.html" import playlist_row %}
+{% block title %}Shared playlists | Epochify{% endblock %}
+
+{% block content %}
+<section class="slide list" data-name="Playlists"><div class="fit">
+<div class="panel">
+<h2>Playlists people shared</h2>
+<div class="chips filter" id="filter">
+  <button aria-pressed="true" value="">All</button>
+  {% for slug, mood in moods.items() %}<button aria-pressed="false" value="{{ slug }}">{{ mood[0] }} {{ mood[1] }}</button>{% endfor %}
+</div>
+<ul class="rows" id="list">
+  {% for playlist in playlists %}{{ playlist_row(playlist, moods) }}{% endfor %}
+</ul>
+<p class="count" id="none"{% if playlists %} hidden{% endif %}>No playlists here yet. Be the first to share one.</p>
+<div class="actions"><a class="button" id="new" href="/shared/new">Share my playlist</a></div>
+</div>
+</div></section>
+{% endblock %}
+
+{% block script %}
+<script>
+  // Show only the playlists for the chosen mood
+  const filter = document.getElementById("filter");
+  filter.addEventListener("click", (event) => {
+    const chosen = event.target.closest("button");
+    if (!chosen) return;
+    filter.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b === chosen));
+    let shown = 0;
+    document.querySelectorAll("#list > li").forEach((row) => {
+      row.hidden = chosen.value !== "" && row.dataset.mood !== chosen.value;
+      if (!row.hidden) shown += 1;
+    });
+    document.getElementById("none").hidden = shown > 0;
+    document.getElementById("new").href = "/shared/new" + (chosen.value ? "?mood=" + chosen.value : "");
+  });
+</script>
+{% endblock %}

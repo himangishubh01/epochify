@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% from "cover.html" import cover with context %}
+{% block title %}Explore | Epochify{% endblock %}
+{% block start %}{{ error if error }}{% endblock %}
+
+{% block content %}
+<section class="slide" data-name="You"><div class="fit">
+<form id="you" class="panel">
+  <h2>Who's listening?</h2>
+  <label for="name">Your name</label>
+  <input id="name" maxlength="20" autocomplete="given-name" placeholder="First name or nickname">
+  <fieldset class="moods">
+    <legend>Why are you listening today?</legend>
+    {% for slug, mood in moods.items() %}
+    <label><input type="radio" name="mood" value="{{ slug }}"><span><b aria-hidden="true">{{ mood[0] }}</b> {{ mood[1] }}</span></label>
+    {% endfor %}
+  </fieldset>
+  <label class="check"><input type="checkbox" id="public"> Show my name, mood and pick to everyone</label>
+  <p class="count" id="hello" role="status">Optional. Fill this in, then go to the next page.</p>
+</form>
+</div></section>
+
+<section class="slide" data-name="Date"><div class="fit">
+<div class="big" id="big" aria-hidden="true">1999</div>
+{% if error == "date" %}<p class="error" role="alert">Please choose a date from 1958 up to now.</p>{% endif %}
+<form action="/week" class="panel">
+  <label for="date">Your date</label>
+  <input type="date" id="date" name="date" min="{{ first }}" max="{{ newest }}" required>
+  <button class="button">Show the songs</button>
+</form>
+</div></section>
+
+<section class="slide" data-name="Year"><div class="fit">
+<h1>Pick a whole year</h1>
+<p class="muted">See the songs that ruled it, from January to December.</p>
+{% if error == "year" %}<p class="error" role="alert">Please choose a year from 1958 up to now.</p>{% endif %}
+<form action="/year" class="panel">
+  <h2>Top songs of a year</h2>
+  <label for="year">Year</label>
+  <select id="year" name="year">
+    {% for y in range(newest.year, first.year - 1, -1) %}<option>{{ y }}</option>{% endfor %}
+  </select>
+  <button class="button">Show top songs</button>
+</form>
+</div></section>
+
+<section class="slide" data-name="Eras"><div class="fit">
+<section class="panel">
+<h2>Pick your era</h2>
+<div class="covers wrap">
+  {% for slug, era in eras.items() %}{{ cover("/era/" ~ slug, era[1], era[0], "Hot 100 hits") }}{% endfor %}
+</div>
+</section>
+</div></section>
+
+<section class="slide" data-name="Bollywood"><div class="fit">
+<section class="panel">
+<h2>Bollywood mode</h2>
+<div class="covers wrap">
+  {% for decade in bollywood %}{{ cover("/bollywood/" ~ decade, decade, decade ~ "s", "Epochify picks") }}{% endfor %}
+</div>
+</section>
+</div></section>
+
+<section class="slide" data-name="Singers"><div class="fit">
+<section class="panel">
+<h2>Find a singer</h2>
+{% include "singer_search.html" %}
+<h3>On the charts now</h3>
+<div class="chips">
+  {% for name in singers.now[:6] %}<a href="{{ url_for("singer", name=name) }}">{{ name }}</a>{% endfor %}
+</div>
+<h3>Hindi favourites</h3>
+<div class="chips">
+  {% for name in hindi_singers[:6] %}<a href="{{ url_for("singer", name=name) }}">{{ name }}</a>{% endfor %}
+</div>
+<a class="button plain" href="/singers">See more singers</a>
+</section>
+</div></section>
+
+<section class="slide" data-name="Moods"><div class="fit">
+<h1>What do you play when you're sad?</h1>
+<p class="muted">Or happy, nostalgic, overwhelmed? See what other people chose, then share yours.</p>
+<a class="button" href="/moods">See the mood board</a>
+<a class="button plain" href="/moods/share">Share my song</a>
+</div></section>
+
+<section class="slide" data-name="Quiz"><div class="fit">
+<h1>Find your music era</h1>
+<p class="muted">Three quick questions.</p>
+<section class="panel" id="quiz">
+  <div class="question" data-points="1">
+    <p class="count" style="margin-top: 0">Question 1 of 3</p>
+    <h2>Your perfect way to listen?</h2>
+    <div class="answers">
+      <button value="60s 70s">A vinyl record at home</button>
+      <button value="80s 90s">A cassette on a long drive</button>
+      <button value="y2k 2010s">Burned CDs or an MP3 player</button>
+      <button value="genz 2010s">Streaming, all day</button>
+    </div>
+  </div>
+  <div class="question" data-points="2" hidden>
+    <p class="count" style="margin-top: 0">Question 2 of 3</p>
+    <h2>Which sound pulls you in?</h2>
+    <div class="answers">
+      <button value="60s">Soul and harmonies</button>
+      <button value="70s">Disco and big bands</button>
+      <button value="80s">Synths and drum machines</button>
+      <button value="90s">R&amp;B ballads and grunge</button>
+      <button value="y2k">Pop-punk and club hip-hop</button>
+      <button value="2010s">EDM drops and dance pop</button>
+      <button value="genz">Bedroom pop and viral hits</button>
+    </div>
+  </div>
+  <div class="question" data-points="1" hidden>
+    <p class="count" style="margin-top: 0">Question 3 of 3</p>
+    <h2>Pick a night out</h2>
+    <div class="answers">
+      <button value="70s 60s">A dance floor with a mirror ball</button>
+      <button value="80s">A neon arcade</button>
+      <button value="90s y2k">A house party with a mixtape</button>
+      <button value="2010s genz">A music festival</button>
+    </div>
+  </div>
+</section>
+</div></section>
+
+<section class="slide" data-name="Listeners"><div class="fit">
+{% if listeners %}
+<section class="panel">
+<h2>Recent listeners</h2>
+<ul class="rows">
+  {% for name, mood, label, path in listeners %}
+  <li>
+    <span class="face" aria-hidden="true">{{ moods[mood][0] }}</span>
+    <div class="song">{{ name }}<span>{{ moods[mood][1] }}, listening to <a href="{{ path }}">{{ label }}</a></span></div>
+  </li>
+  {% endfor %}
+</ul>
+</section>
+{% endif %}
+{% if not listeners %}<h1>No listeners yet</h1>
+<p class="muted">Add your name on the You page to be the first.</p>{% endif %}
+</div></section>
+
+<section class="slide" data-name="Popular"><div class="fit">
+{% if popular %}
+<section class="panel">
+<h2>Most popular dates</h2>
+<ul class="rows">
+  {% for day, count in popular %}
+  <li>
+    <a class="song" href="/week?date={{ day }}">{{ day | nice_date }}</a>
+    <span class="count">{{ count }} request{{ "" if count == 1 else "s" }}</span>
+  </li>
+  {% endfor %}
+</ul>
+</section>
+{% endif %}
+{% include "credits.html" %}
+</div></section>
+
+{% endblock %}
+
+{% block script %}
+<script>
+  const dateInput = document.getElementById("date");
+  dateInput.addEventListener("input", () => {
+    if (dateInput.value) document.getElementById("big").textContent = dateInput.value.slice(0, 4);
+  });
+
+  // Remember the name, mood and choice in cookies, so the song pages can use them
+  const you = document.getElementById("you");
+  const nameBox = document.getElementById("name");
+  const publicBox = document.getElementById("public");
+  const cookies = Object.fromEntries(document.cookie.split("; ").filter(Boolean).map((c) => {
+    const at = c.indexOf("=");
+    return [c.slice(0, at), c.slice(at + 1)];
+  }));
+
+  function saveYou() {
+    const mood = you.querySelector("[name=mood]:checked");
+    const name = nameBox.value.trim();
+    const values = { name: encodeURIComponent(name), mood: mood ? mood.value : "", public: publicBox.checked ? "yes" : "no" };
+    for (const [key, value] of Object.entries(values)) {
+      document.cookie = `${key}=${value}; path=/; max-age=2592000; samesite=lax`;
+    }
+    const hello = document.getElementById("hello");
+    if (name && /[^\p{L}\p{M} .'-]/u.test(name)) hello.textContent = "Please use only letters in your name.";
+    else if (publicBox.checked && !(name && mood)) hello.textContent = "Add your name and a mood to appear in the list.";
+    else if (name) hello.textContent = `Hi ${name}! Now go to the next page.`;
+    else hello.textContent = "Optional. Fill this in, then go to the next page.";
+  }
+
+  try { nameBox.value = decodeURIComponent(cookies.name || ""); } catch {}
+  const savedMood = [...you.querySelectorAll("[name=mood]")].find((m) => m.value === cookies.mood);
+  if (savedMood) savedMood.checked = true;
+  publicBox.checked = cookies.public === "yes";
+  if (nameBox.value) saveYou();
+  you.addEventListener("input", saveYou);
+  you.addEventListener("submit", (event) => { event.preventDefault(); saveYou(); goTo(current + 1); });
+
+  // Quiz: each answer gives points to its eras. The sound question counts double.
+  const questions = [...document.querySelectorAll(".question")];
+  let points = {};
+  questions.forEach((question, i) => question.addEventListener("click", (event) => {
+    const answer = event.target.closest("button");
+    if (!answer) return;
+    for (const era of answer.value.split(" ")) points[era] = (points[era] || 0) + Number(question.dataset.points);
+    if (questions[i + 1]) {
+      question.hidden = true;
+      questions[i + 1].hidden = false;
+      questions[i + 1].querySelector("button").focus();
+    } else {
+      location.href = "/era/" + Object.keys(points).sort((a, b) => points[b] - points[a])[0];
+    }
+  }));
+  addEventListener("pageshow", () => {
+    points = {};
+    questions.forEach((question, i) => { question.hidden = i > 0; });
+  });
+</script>
+{% endblock %}

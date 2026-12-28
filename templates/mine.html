@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}My playlist | Epochify{% endblock %}
+
+{% block content %}
+<section class="slide list" data-name="Songs"><div class="fit">
+<div class="panel">
+<h2>My playlist</h2>
+<p class="count" id="empty">Nothing here yet. Open a singer, era or date and press <strong>+ Add</strong> beside the songs you like.</p>
+<ol class="rows" id="picks"></ol>
+<form id="create">
+  <label for="playlist-name">Playlist name</label>
+  <div class="search">
+    <input id="playlist-name" maxlength="40" placeholder="My road trip" required>
+    <button class="button">Create in Spotify</button>
+  </div>
+  <p class="count" id="result" role="status"></p>
+</form>
+<a class="button plain" id="find" href="/singers">Find songs by singer</a>
+</div>
+</div></section>
+{% endblock %}
+
+{% block script %}
+<script>
+  const form = document.getElementById("create");
+  const result = document.getElementById("result");
+
+  function showPicks() {
+    document.getElementById("empty").hidden = picks.length > 0;
+    form.hidden = picks.length === 0;
+    document.getElementById("find").hidden = picks.length > 0;
+    document.getElementById("picks").replaceChildren(...picks.map((pick, i) => {
+      const row = document.createElement("li");
+      const rank = Object.assign(document.createElement("span"), { className: "rank", textContent: i + 1 });
+      const song = Object.assign(document.createElement("div"), { className: "song", textContent: pick.title });
+      song.append(Object.assign(document.createElement("span"), { textContent: pick.artist }));
+      const remove = Object.assign(document.createElement("button"), { className: "add", textContent: "Remove" });
+      remove.setAttribute("aria-label", `Remove ${pick.title}`);
+      remove.addEventListener("click", () => { picks.splice(i, 1); savePicks(); showPicks(); });
+      row.append(rank, song, remove);
+      return row;
+    }));
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = form.querySelector("button");
+    button.disabled = true;
+    result.textContent = "Making your playlist, please wait...";
+    try {
+      const reply = await fetch("/mine", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: document.getElementById("playlist-name").value, songs: picks }),
+      });
+      const answer = await reply.json();
+      if (answer.page) {
+        picks.length = 0;
+        savePicks();
+        location.href = answer.page;
+        return;
+      }
+      result.textContent = answer.error;
+    } catch {
+      result.textContent = "The playlist could not be made. Please try again.";
+    }
+    button.disabled = false;
+  });
+  showPicks();
+  addEventListener("pageshow", (event) => { if (event.persisted) location.reload(); });
+</script>
+{% endblock %}

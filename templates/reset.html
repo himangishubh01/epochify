@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}New password | Epochify{% endblock %}
+
+{% block content %}
+<section class="slide" data-name="New password"><div class="fit">
+<form method="post" class="panel form tight">
+  <h1>Choose a new password</h1>
+  {% include "messages.html" %}
+  <p class="count">If <strong>{{ email }}</strong> has an account, we sent it a code. Check your spam folder too.</p>
+  <label for="code">6-digit code</label>
+  <input id="code" name="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required>
+  <div class="pair">
+    <div><label for="password">New password</label>
+    <input id="password" name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="8 or more" required></div>
+    <div><label for="again">Again</label>
+    <input id="again" name="again" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></div>
+  </div>
+  <button class="button">Save new password</button>
+</form>
+<form method="post" action="{{ url_for("accounts.code_again", next=request.args.get("next")) }}"><button class="button plain">Send a new code</button></form>
+</div></section>
+{% endblock %}

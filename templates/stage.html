@@ -1,0 +1,11 @@
+<div class="stage" aria-hidden="true">
+  <div class="record"></div>
+  {% for left, delay in [(6, 0), (22, 6), (41, 11), (63, 3), (80, 8), (93, 13)] %}
+  <span class="note" style="left: {{ left }}%; animation-delay: {{ delay }}s">{{ "♪" if loop.index is odd else "♫" }}</span>
+  {% endfor %}
+  <div class="bars">
+    {% for peak in [45, 80, 60, 95, 50, 72, 100, 58, 84, 40, 90, 66, 52, 98, 74, 46, 88, 62, 78, 54, 94, 68, 42, 86, 57, 76, 100, 48, 70, 91, 55, 82] %}
+    <i style="--peak: {{ peak / 100 }}; animation-duration: {{ 0.7 + (loop.index * 7 % 11) / 12 }}s; animation-delay: -{{ loop.index * 5 % 9 / 6 }}s"></i>
+    {% endfor %}
+  </div>
+</div>

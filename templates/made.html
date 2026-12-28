@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}My playlist is ready | Epochify{% endblock %}
+
+{% block content %}
+<section class="slide" data-name="Player"><div class="fit">
+<h1>Your playlist is ready</h1>
+<iframe src="{{ embed }}" title="Spotify player for your playlist"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+<a class="button" href="{{ link }}" target="_blank" rel="noopener">Open the playlist in Spotify</a>
+<p class="count">Share this page's address to let friends listen too.</p>
+</div></section>
+
+{% endblock %}

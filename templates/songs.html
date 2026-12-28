@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% set dashboard = true %}
+{% block title %}{{ heading }} | Epochify{% endblock %}
+{% block stage %}{% endblock %}
+
+{% block page %}
+<main class="dash">
+  <div class="centre">
+    <section class="hero">
+      {% include "stage.html" %}
+      <div class="hero-text">
+        <p>{{ intro }}</p>
+        <div class="big {{ big_class }}" aria-hidden="true">{{ big }}</div>
+        <h1{% if big_class or big == heading %} class="hidden-title"{% endif %}>{{ heading }}</h1>
+        <p class="number-one">{{ top_label }}: <strong>{{ songs[0][1] }}</strong> {{ songs[0][2] }}</p>
+        {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+        {% if link %}
+        <a class="button" href="{{ link }}" target="_blank" rel="noopener">Open in Spotify</a>
+        {% else %}
+        <form method="post" id="make"><button class="button">Get the Spotify playlist</button></form>
+        {% endif %}
+      </div>
+    </section>
+    <section class="panel table">
+      <h2>All {{ songs | length }} songs</h2>
+<ol class="rows">
+  {% for song in songs %}
+  <li>
+    <span class="rank">{{ song[0] }}</span>
+    <div class="song">{{ song[1] }}<span>{{ song[2] }}</span></div>
+    <button class="add" data-title="{{ song[1] }}" data-artist="{{ song[2] }}" data-uri="{{ song[3] if song | length > 3 else "" }}"
+            aria-label="Add {{ song[1] }} to my playlist">+ Add</button>
+    <a href="{{ song | youtube }}" target="_blank" rel="noopener" aria-label="Find {{ song[1] }} on YouTube">YouTube</a>
+  </li>
+  {% endfor %}
+</ol>
+    </section>
+  </div>
+
+  <aside class="right">
+    <section>
+<label for="switch">Switch to</label>
+    <select id="switch">
+      <option value="">Choose</option>
+      <optgroup label="Eras">
+        {% for slug, era in eras.items() %}
+        {% set path = "/era/" ~ slug %}
+        <option value="{{ path }}"{% if path == request.path %} disabled{% endif %}>{{ era[0] }} ({{ era[1] }}s)</option>
+        {% endfor %}
+      </optgroup>
+      <optgroup label="Bollywood">
+        {% for decade in bollywood %}
+        {% set path = "/bollywood/" ~ decade %}
+        <option value="{{ path }}"{% if path == request.path %} disabled{% endif %}>Bollywood {{ decade }}s</option>
+        {% endfor %}
+      </optgroup>
+      <optgroup label="More">
+        <option value="/singers">Singers</option>
+        <option value="/explore#date">Pick a date or year</option>
+      </optgroup>
+    </select>
+    </section>
+{% if visitor.name or visitor.mood %}
+<p class="for-you">
+  {% if visitor.mood %}<span class="face" aria-hidden="true">{{ moods[visitor.mood][0] }}</span>{% endif %}
+  <span>{% if visitor.name %}<strong>For {{ visitor.name }}.</strong> {% endif %}{% if visitor.mood %}{{ moods[visitor.mood][2] }}{% endif %}</span>
+</p>
+{% endif %}
+    {% if link %}
+    <section class="now">
+      <h2>Your playlist is ready</h2>
+      <iframe src="{{ embed }}" title="Spotify player for {{ heading }}"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+    </section>
+    {% endif %}
+    <section class="share">
+      <h2>Share it</h2>
+<canvas id="card" width="1080" height="1350" role="img"
+        aria-label="{{ card_line }}: {{ songs[0][1] }} by {{ songs[0][2] }}"></canvas>
+      <button class="button plain" id="save">Save as an image</button>
+    </section>
+    {% include "credits.html" %}
+  </aside>
+</main>
+{% endblock %}
+
+{% block script %}
+<script>
+  // Open the chosen era, and reset the dropdown when someone presses Back
+  const switcher = document.getElementById("switch");
+  switcher.addEventListener("change", () => {
+    if (switcher.value) location.href = switcher.value;
+  });
+  window.addEventListener("pageshow", () => { switcher.value = ""; });
+
+  const make = document.getElementById("make");
+  if (make) {
+    const button = make.querySelector("button");
+    make.addEventListener("submit", () => {
+      button.disabled = true;
+      button.textContent = "Finding the songs, this can take a minute...";
+    });
+    window.addEventListener("pageshow", () => {
+      button.disabled = false;
+      button.textContent = "Get the Spotify playlist";
+    });
+  }
+
+  // Draw the share card
+  const card = document.getElementById("card");
+  const pen = card.getContext("2d");
+
+  function drawText(text, y, size, weight, color, maxLines) {
+    let lines;
+    do {
+      pen.font = `${weight} ${size}px ${weight === 900 ? "Unbounded" : "Outfit"}, system-ui, sans-serif`;
+      lines = [""];
+      for (const word of text.split(" ")) {
+        const longer = (lines[lines.length - 1] + " " + word).trim();
+        if (pen.measureText(longer).width > 920 && lines[lines.length - 1]) lines.push(word);
+        else lines[lines.length - 1] = longer;
+      }
+      size -= 4;
+    } while (size > 28 && (lines.length > maxLines || lines.some((l) => pen.measureText(l).width > 920)));
+    pen.fillStyle = color;
+    for (const line of lines) {
+      y += size * 1.2;
+      pen.fillText(line, 80, y);
+    }
+    return y;
+  }
+
+  const accent = "{{ year | colour }}";
+
+  function circle(radius, color) {
+    pen.beginPath();
+    pen.arc(1010, 1290, radius, 0, Math.PI * 2);
+    pen.fillStyle = color;
+    pen.fill();
+  }
+
+  function drawCard() {
+    pen.fillStyle = "#170a35";
+    pen.fillRect(0, 0, 1080, 1350);
+    for (let ring = 0; ring < 15; ring++) circle(330 - ring * 14, ring % 2 ? "#35196f" : "#0f0a1f");
+    circle(105, accent);
+    circle(14, "#170a35");
+
+    let y = drawText({{ big | string | tojson }}, 60, 270, 900, accent, 1);
+    y = drawText({{ card_line | tojson }}, y + 80, 48, 400, "#d6c9f5", 2);
+    y = drawText({{ songs[0][1] | tojson }}, y + 24, 96, 700, "#ffffff", 3);
+    drawText({{ songs[0][2] | tojson }}, y + 24, 52, 400, "#d6c9f5", 2);
+    {% if visitor.name %}drawText({{ ("Picked by " ~ visitor.name) | tojson }}, 1125, 40, 600, "#ffffff", 1);{% endif %}
+    drawText("Epochify", 1200, 44, 900, accent, 1);
+  }
+
+  // Draw now, then again once the web fonts have loaded
+  drawCard();
+  Promise.all(["900 48px Unbounded", "400 48px Outfit", "700 48px Outfit"].map((f) => document.fonts.load(f)))
+    .then(drawCard, () => {});
+
+  document.getElementById("save").addEventListener("click", () => {
+    const a = document.createElement("a");
+    a.href = card.toDataURL("image/png");
+    a.download = "epochify-card.png";
+    a.click();
+  });
+</script>
+{% endblock %}

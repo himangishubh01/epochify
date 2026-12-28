@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Singer not found | Epochify{% endblock %}
+
+{% block content %}
+<section class="slide" data-name="Search"><div class="fit">
+{% if problem %}
+<h1>Spotify search isn't working right now</h1>
+<p class="muted">Please try again in about {{ wait }}. English singers still work, because their songs come from the charts.</p>
+{% else %}
+<h1>No songs found for "{{ name }}"</h1>
+<p class="muted">Check the spelling, or try the singer's full name.</p>
+{% endif %}
+{% include "singer_search.html" %}
+<a class="button plain" href="/singers">See all singers</a>
+</div></section>
+
+{% endblock %}

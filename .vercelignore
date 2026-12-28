@@ -1,0 +1,5 @@
+main.py
+docs/
+.venv/
+.env
+.cache

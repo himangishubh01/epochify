@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "playlist_row.html" import playlist_row %}
+{% block title %}Share a playlist | Epochify{% endblock %}
+
+{% block content %}
+<section class="slide" data-name="Share"><div class="fit">
+<form method="post" class="panel form tight">
+  <h2>Share your Spotify playlist</h2>
+  {% include "messages.html" %}
+  <fieldset class="moods">
+    <legend class="hidden-title">Mood</legend>
+    {% for slug, item in moods.items() %}
+    <label><input type="radio" name="mood" value="{{ slug }}" required{% if slug == mood %} checked{% endif %}><span><b aria-hidden="true">{{ item[0] }}</b> {{ item[1] }}</span></label>
+    {% endfor %}
+  </fieldset>
+  <label for="link">Spotify playlist link</label>
+  <input id="link" name="link" maxlength="300" value="{{ link }}" placeholder="https://open.spotify.com/playlist/..." required>
+  <div class="pair">
+    <div><label for="title">Playlist name</label>
+    <input id="title" name="title" maxlength="60" value="{{ title }}" required></div>
+    <div><label for="note">Say something (optional)</label>
+    <input id="note" name="note" maxlength="140" value="{{ note }}" placeholder="For rainy evenings"></div>
+  </div>
+  <label class="check"><input type="checkbox" name="show_name" value="yes"> Show my name with it</label>
+  <button class="button">Share my playlist</button>
+  <p class="count">In Spotify, open your playlist, then Share, then Copy link. The playlist must be public.</p>
+</form>
+</div></section>
+{% endblock %}

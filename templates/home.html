@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from "cover.html" import cover %}
+{% set dashboard = true %}
+{% block title %}Epochify: the songs from any date since 1958{% endblock %}
+{% block stage %}{% endblock %}
+
+{% block page %}
+<main class="dash">
+  <div class="centre">
+    <section class="hero">
+      {% include "stage.html" %}
+      <div class="hero-text">
+        <p>Your musical time machine</p>
+        <h1>What was playing the week you were born?</h1>
+        <form action="/week">
+          <input type="date" name="date" aria-label="Your date" min="{{ first }}" max="{{ newest }}" required>
+          <button class="button">Show the songs</button>
+        </form>
+      </div>
+    </section>
+
+    <section>
+      <div class="head"><h2>Travel by era</h2>
+        <span><button class="step" data-move="-1" aria-label="Scroll back">&#8249;</button><button class="step" data-move="1" aria-label="Scroll on">&#8250;</button></span></div>
+      <div class="covers" id="covers">
+        {% for slug, era in eras.items() %}{{ cover("/era/" ~ slug, era[1], era[0], "Hot 100 hits") }}{% endfor %}
+        {% for decade in bollywood %}{{ cover("/bollywood/" ~ decade, decade, "Bollywood " ~ decade ~ "s", "Epochify picks") }}{% endfor %}
+      </div>
+    </section>
+
+    <div class="two">
+      <section>
+        <div class="head"><h2>On the Hot 100 now</h2><a href="/week?date={{ newest }}">Show all</a></div>
+        <ol class="tracks">
+          {% for song in singers.hits[:8] %}
+          <li><span class="rank">{{ "%02d" | format(song[0]) }}</span>
+            <span class="song">{{ song[1] }}<span>{{ song[2] }}</span></span>
+            <button class="add" data-title="{{ song[1] }}" data-artist="{{ song[2] }}" data-uri="" aria-label="Add {{ song[1] }} to my playlist">+ Add</button></li>
+          {% endfor %}
+        </ol>
+      </section>
+      <section>
+        <div class="head"><h2>Recent listeners</h2><a href="/explore#you">Join in</a></div>
+        {% if listeners %}
+        <ul class="tracks">
+          {% for name, mood, label, path in listeners %}
+          <li><span class="face" aria-hidden="true">{{ moods[mood][0] }}</span>
+            <span class="song">{{ name }}<span>{{ moods[mood][1] }}, <a href="{{ path }}">{{ label }}</a></span></span></li>
+          {% endfor %}
+        </ul>
+        {% else %}<p class="count">Nobody yet. Add your name to be the first.</p>{% endif %}
+      </section>
+    </div>
+  </div>
+
+  <aside class="right">
+    <section>
+      <div class="head"><h2>How do you feel?</h2><a href="/moods">Mood board</a></div>
+      <div class="chips">{% for slug, mood in moods.items() %}<a href="/moods#{{ mood[1].split()[-1] | lower }}">{{ mood[0] }} {{ mood[1] }}</a>{% endfor %}</div>
+    </section>
+    <section class="grow">
+      <div class="head"><h2>Top singers now</h2><a href="/singers">See all</a></div>
+      <ul class="tracks">
+        {% for name in singers.now[:10] %}
+        <li><a class="person" href="{{ url_for("singer", name=name) }}"><b aria-hidden="true" style="--tile: {{ (1960 + loop.index0 % 7 * 10) | colour }}">{{ name[0] | upper }}</b><span>{{ name }}</span><i>Listen</i></a></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% if player %}
+    <section class="now">
+      <h2>Latest playlist</h2>
+      <iframe src="{{ player }}" title="Spotify player for Epochify's latest playlist" loading="lazy"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+    </section>
+    {% endif %}
+  </aside>
+</main>
+{% endblock %}
+
+{% block script %}
+<script>
+  const covers = document.getElementById("covers");
+  document.querySelectorAll(".step").forEach((button) => button.addEventListener("click", () => {
+    covers.scrollBy({ left: button.dataset.move * covers.clientWidth * 0.8, behavior: "smooth" });
+  }));
+</script>
+{% endblock %}

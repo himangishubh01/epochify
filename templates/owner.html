@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "playlist_row.html" import playlist_row %}
+{% block title %}Owner | Epochify{% endblock %}
+
+{% block content %}
+<section class="slide" data-name="Totals"><div class="fit">
+<h1>Epochify in numbers</h1>
+<div class="panel">
+<ul class="rows">
+  <li><span class="song">People signed up</span><strong>{{ people }}</strong></li>
+  {% for slug, mood in moods.items() %}
+  <li><span class="song">{{ mood[0] }} {{ mood[1] }}</span><strong>{{ totals.get(slug, 0) }}</strong></li>
+  {% endfor %}
+</ul>
+</div>
+</div></section>
+
+<section class="slide list" data-name="Shared"><div class="fit">
+<div class="panel">
+<h2>What people shared</h2>
+<p class="count">Songs we don't recognise wait here until you show them on the mood board.</p>
+<ol class="rows">
+  {% for id, name, mood, title, artist, reason, approved in latest %}
+  <li>
+    <span class="face" title="{{ moods[mood][1] }}">{{ moods[mood][0] }}</span>
+    <div class="song">{{ title }}, {{ artist }}<span>{{ name }}{% if reason %}: {{ reason }}{% endif %}</span></div>
+    <form method="post"><input type="hidden" name="id" value="{{ id }}"><input type="hidden" name="show" value="{{ "no" if approved else "yes" }}">
+      <button class="add"{% if approved %} aria-pressed="true"{% endif %}>{{ "Hide" if approved else "Show" }}</button></form>
+  </li>
+  {% endfor %}
+</ol>
+</div>
+</div></section>
+
+<section class="slide list" data-name="Playlists"><div class="fit">
+<div class="panel">
+<h2>Shared playlists</h2>
+<p class="count">Listen first, then show the good ones to everyone.</p>
+<ul class="rows">
+  {% for playlist in playlists %}
+  {% call playlist_row(playlist, moods) %}
+  <form method="post"><input type="hidden" name="kind" value="playlist"><input type="hidden" name="id" value="{{ playlist[0] }}"><input type="hidden" name="show" value="{{ "no" if playlist[5] else "yes" }}">
+    <button class="add"{% if playlist[5] %} aria-pressed="true"{% endif %}>{{ "Hide" if playlist[5] else "Show" }}</button></form>
+  {% endcall %}
+  {% endfor %}
+</ul>
+</div>
+</div></section>
+
+{% endblock %}

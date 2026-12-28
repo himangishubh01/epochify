@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "playlist_row.html" import playlist_row %}
+{% block title %}Mood board | Epochify{% endblock %}
+
+{% block content %}
+<section class="slide" data-name="Moods"><div class="fit">
+<h1>What do people play when they feel...</h1>
+<div class="panel">
+  <div class="chips big-chips">
+    {% for slug, mood in moods.items() %}<a href="#" data-slide="{{ loop.index }}">{{ mood[0] }} {{ mood[1] }}</a>{% endfor %}
+  </div>
+</div>
+<a class="button" href="{{ url_for("accounts.share") }}">Share your own song</a>
+<a class="button plain" href="/shared">Playlists people shared</a>
+</div></section>
+
+{% for slug, mood in moods.items() %}
+<section class="slide list" data-name="{{ mood[1].split()[-1] | capitalize }}"><div class="fit">
+<div class="panel">
+<h2>{{ mood[0] }} {{ mood[1] }}</h2>
+{% if board.get(slug) %}
+<ol class="rows">
+  {% for song in board[slug] %}
+  <li>
+    <span class="rank">{{ song[0] }}</span>
+    <div class="song">{{ song[1] }}<span>{{ song[2] }}, chosen by {{ song[3] }} {{ "person" if song[3] == 1 else "people" }}</span></div>
+    <button class="add" data-title="{{ song[1] }}" data-artist="{{ song[2] }}" data-uri="" aria-label="Add {{ song[1] }} to my playlist">+ Add</button>
+    <a href="{{ song | youtube }}" target="_blank" rel="noopener" aria-label="Find {{ song[1] }} on YouTube">YouTube</a>
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="count">No songs here yet. Be the first to share one.</p>
+{% endif %}
+{% set mine = playlists | selectattr(1, "equalto", slug) | list %}
+{% if mine %}
+<h3>Playlists for this mood</h3>
+<ul class="rows short">{% for playlist in mine[:5] %}{{ playlist_row(playlist, moods) }}{% endfor %}</ul>
+{% endif %}
+<div class="actions">
+  <a class="button" href="{{ url_for("accounts.share", mood=slug) }}">Share a song</a>
+  <a class="button plain" href="{{ url_for("accounts.share_playlist", mood=slug) }}">Share a playlist</a>
+</div>
+</div>
+</div></section>
+{% endfor %}
+{% endblock %}
+
+{% block script %}
+<script>
+  document.querySelectorAll("[data-slide]").forEach((link) => link.addEventListener("click", (event) => {
+    event.preventDefault();
+    goTo(Number(link.dataset.slide));
+  }));
+</script>
+{% endblock %}

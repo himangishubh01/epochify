@@ -1,0 +1,67 @@
+<script>
+  // ---------- Slides ----------
+  const deck = document.getElementById("deck");
+  const slides = [...deck.children];
+  const tabs = document.getElementById("tabs");
+  const prev = document.getElementById("prev");
+  const next = document.getElementById("next");
+  let current = 0;
+
+  function mark(index) {
+    current = index;
+    slides.forEach((slide, i) => { slide.inert = i !== index; });
+    [...tabs.children].forEach((tab, i) => {
+      if (i === index) tab.setAttribute("aria-current", "page");
+      else tab.removeAttribute("aria-current");
+    });
+    prev.disabled = index === 0;
+    next.disabled = index === slides.length - 1;
+    const name = slides[index].dataset.name.toLowerCase();
+    history.replaceState(null, "", "#" + name);
+    // Light up the matching item in the side menu
+    if (location.pathname === "/explore") document.querySelectorAll("[data-nav]").forEach((link) => {
+      if (link.dataset.nav === name) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+  }
+
+  function goTo(index, smooth = true) {
+    index = Math.max(0, Math.min(slides.length - 1, index));
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    deck.scrollTo({ left: index * deck.clientWidth, behavior: smooth && !calm ? "smooth" : "instant" });
+    mark(index);
+  }
+
+  function goToName(name, smooth) {
+    const index = slides.findIndex((s) => s.dataset.name.toLowerCase() === name);
+    goTo(Math.max(0, index), smooth);
+  }
+
+  slides.forEach((slide, i) => {
+    const tab = document.createElement("button");
+    tab.textContent = slide.dataset.name;
+    tab.addEventListener("click", () => goTo(i));
+    tabs.append(tab);
+  });
+  if (slides.length < 2) document.querySelector(".nav").hidden = true;
+  prev.addEventListener("click", () => goTo(current - 1));
+  next.addEventListener("click", () => goTo(current + 1));
+
+  // Swiping moves the deck directly, so update the dots when it stops
+  let settle;
+  deck.addEventListener("scroll", () => {
+    clearTimeout(settle);
+    settle = setTimeout(() => {
+      const index = Math.round(deck.scrollLeft / deck.clientWidth);
+      if (index !== current) mark(index);
+    }, 120);
+  });
+  addEventListener("hashchange", () => goToName(location.hash.slice(1)));
+  addEventListener("resize", () => goTo(current, false));
+  addEventListener("keydown", (event) => {
+    if (event.target.closest("input, select, textarea") || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === "ArrowRight") goTo(current + 1);
+    if (event.key === "ArrowLeft") goTo(current - 1);
+  });
+  goToName(deck.dataset.start || location.hash.slice(1), false);
+</script>

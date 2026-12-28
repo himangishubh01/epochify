@@ -1,0 +1,10 @@
+{# One shared playlist in a list #}
+{% macro playlist_row(playlist, moods) %}
+{% set id, mood, title, note, name, approved = playlist %}
+<li data-mood="{{ mood }}">
+  <span class="face" title="{{ moods[mood][1] }}">{{ moods[mood][0] }}</span>
+  <div class="song">{{ title }}<span>{% if name %}By {{ name }}{% if note %}: {% endif %}{% endif %}{{ note }}</span></div>
+  <a class="add listen" href="/shared/{{ id }}" aria-label="Listen to {{ title }}">Listen</a>
+  {{ caller() if caller }}
+</li>
+{% endmacro %}

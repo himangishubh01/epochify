@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "playlist_row.html" import playlist_row %}
+{% block title %}My account | Epochify{% endblock %}
+
+{% block content %}
+<section class="slide list" data-name="Songs"><div class="fit">
+<div class="panel">
+<h2>Hi {{ user[1] }}</h2>
+{% include "messages.html" %}
+{% if songs %}
+<ol class="rows">
+  {% for id, mood, title, artist, reason, approved in songs %}
+  <li>
+    <span class="face" title="{{ moods[mood][1] }}">{{ moods[mood][0] }}</span>
+    <div class="song">{{ title }}<span>{{ artist }}{% if reason %}: {{ reason }}{% endif %}{% if not approved %} (waiting for a check){% endif %}</span></div>
+    <form method="post" action="{{ url_for("accounts.remove", song_id=id) }}"><button class="add" aria-label="Remove {{ title }}">Remove</button></form>
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="count">You haven't shared any songs yet.</p>
+{% endif %}
+<div class="actions">
+  <a class="button" href="{{ url_for("accounts.share") }}">Share a song</a>
+  {% if user[4] %}<a class="button plain" href="{{ url_for("accounts.owner") }}">Owner page</a>{% endif %}
+  <form method="post" action="{{ url_for("accounts.logout") }}"><button class="button plain">Log out</button></form>
+</div>
+</div>
+</div></section>
+
+<section class="slide list" data-name="Playlists"><div class="fit">
+<div class="panel">
+<h2>Playlists you shared</h2>
+{% include "messages.html" %}
+{% if not playlists %}<p class="count">You haven't shared any playlists yet.</p>{% endif %}
+<ul class="rows">
+  {% for playlist in playlists %}
+  {% call playlist_row(playlist, moods) %}
+  <form method="post" action="{{ url_for("accounts.remove_playlist", playlist_id=playlist[0]) }}"><button class="add" aria-label="Remove {{ playlist[2] }}">Remove</button></form>
+  {% endcall %}
+  {% if not playlist[5] %}<li class="count">{{ playlist[2] }} is waiting for a check.</li>{% endif %}
+  {% endfor %}
+</ul>
+<div class="actions"><a class="button" href="/shared/new">Share a playlist</a></div>
+</div>
+</div></section>
+
+<section class="slide" data-name="Delete"><div class="fit">
+<h1>Delete your account</h1>
+<p class="muted">This removes your name, email and every song and playlist you shared. It can't be undone.</p>
+{% include "messages.html" %}
+<form method="post" action="{{ url_for("accounts.delete_account") }}" class="panel form">
+  <label for="password">Your password</label>
+  <input id="password" name="password" type="password" maxlength="128" autocomplete="current-password" required>
+  <button class="button plain">Delete my account</button>
+</form>
+</div></section>
+
+{% endblock %}

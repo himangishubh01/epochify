@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Singers | Epochify{% endblock %}
+
+{% block content %}
+<section class="slide" data-name="Search"><div class="fit">
+<h1>Who do you want to hear?</h1>
+<p class="muted">Search any singer, then add the songs you love to your own playlist.</p>
+{% include "singer_search.html" %}
+</div></section>
+
+<section class="slide" data-name="Hindi"><div class="fit">
+<section class="panel">
+<h2>Hindi favourites</h2>
+<p class="count">Picked by Epochify.</p>
+<div class="chips">
+  {% for name in hindi_singers %}<a href="{{ url_for("singer", name=name) }}">{{ name }}</a>{% endfor %}
+</div>
+</section>
+</div></section>
+
+<section class="slide" data-name="Now"><div class="fit">
+<section class="panel">
+<h2>On the charts now</h2>
+<p class="count">The biggest names on the Hot 100 over the last 12 months.</p>
+<div class="chips">
+  {% for name in singers.now %}<a href="{{ url_for("singer", name=name) }}">{{ name }}</a>{% endfor %}
+</div>
+</section>
+</div></section>
+
+<section class="slide" data-name="Legends"><div class="fit">
+<section class="panel">
+<h2>All-time chart stars</h2>
+<p class="count">The most Hot 100 points since 1958.</p>
+<div class="chips">
+  {% for name in singers.all_time %}<a href="{{ url_for("singer", name=name) }}">{{ name }}</a>{% endfor %}
+</div>
+</section>
+</div></section>
+
+{% endblock %}

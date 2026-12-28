@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Check your email | Epochify{% endblock %}
+
+{% block content %}
+<section class="slide" data-name="Check your email"><div class="fit">
+<form method="post" class="panel form">
+  <h1>Check your email</h1>
+  {% include "messages.html" %}
+  <p class="count">We sent a code to <strong>{{ email }}</strong>. It may take a minute, and it could be in your spam folder.</p>
+  <label for="code">6-digit code</label>
+  <input id="code" name="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required>
+  <button class="button">Finish signing up</button>
+  <p class="count">Wrong email? <a href="{{ url_for("accounts.signup") }}">Start again</a></p>
+</form>
+<form method="post" action="{{ url_for("accounts.code_again", next=request.args.get("next")) }}"><button class="button plain">Send a new code</button></form>
+</div></section>
+{% endblock %}

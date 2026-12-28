@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "playlist_row.html" import playlist_row %}
+{% block title %}{{ playlist.title }} | Epochify{% endblock %}
+
+{% block content %}
+<section class="slide" data-name="Listen"><div class="fit">
+<h1>{{ playlist.title }}</h1>
+<p class="muted">{{ mood[0] }} {{ mood[1] }}{% if playlist.name %}, shared by {{ playlist.name }}{% endif %}{% if playlist.note %}. {{ playlist.note }}{% endif %}</p>
+{% if not playlist.approved %}<p class="notice">Only you can see this until it has been checked.</p>{% endif %}
+<iframe src="https://open.spotify.com/embed/playlist/{{ playlist.spotify_id }}" title="Spotify player for {{ playlist.title }}"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+<a class="button" href="https://open.spotify.com/playlist/{{ playlist.spotify_id }}" target="_blank" rel="noopener">Open and save it in Spotify</a>
+</div></section>
+
+<section class="slide list" data-name="Songs"><div class="fit">
+<div class="panel">
+<h2>Add songs to my playlist</h2>
+{% if problem %}<p class="count">{{ problem }}</p>{% elif not songs %}<p class="count">This playlist has no songs yet.</p>{% endif %}
+<ol class="rows">
+  {% for song in songs %}
+  <li>
+    <span class="rank">{{ song[0] }}</span>
+    <div class="song">{{ song[1] }}<span>{{ song[2] }}</span></div>
+    <button class="add" data-title="{{ song[1] }}" data-artist="{{ song[2] }}" data-uri="{{ song[3] }}" aria-label="Add {{ song[1] }} to my playlist">+ Add</button>
+    <a href="{{ song | youtube }}" target="_blank" rel="noopener" aria-label="Find {{ song[1] }} on YouTube">YouTube</a>
+  </li>
+  {% endfor %}
+</ol>
+</div>
+</div></section>
+{% endblock %}

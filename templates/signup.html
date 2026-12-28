@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Sign up | Epochify{% endblock %}
+
+{% block content %}
+<section class="slide" data-name="Sign up"><div class="fit">
+<form method="post" class="panel form">
+  <h1>Sign up</h1>
+  {% include "messages.html" %}
+  <label for="name">Name</label>
+  <input id="name" name="name" maxlength="30" autocomplete="name" value="{{ name }}" required>
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" maxlength="200" autocomplete="email" value="{{ email }}" required>
+  <div class="pair">
+    <div><label for="password">Password</label>
+    <input id="password" name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="8 or more" required></div>
+    <div><label for="again">Password again</label>
+    <input id="again" name="again" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></div>
+  </div>
+  <button class="button">Create my account</button>
+  <p class="count">Already signed up? <a href="{{ url_for("accounts.login", next=request.args.get("next")) }}">Log in</a>. <a href="#privacy" id="to-privacy">What we save</a></p>
+</form>
+</div></section>
+
+<section class="slide" data-name="Privacy"><div class="fit">
+<h1>What we save</h1>
+<div class="panel">
+  <p>We save your name, your email, and the songs, playlists, moods and reasons you share. Your password is scrambled before it's saved, so nobody can read it. We only email you codes for signing up or changing your password.</p>
+  <p>The mood board shows everyone the songs and how many people chose them, never who. A playlist shows your name only if you tick the box. Epochify's owner can see your name with your songs and reasons.</p>
+  <p>You can delete your account, and everything in it, at any time from your account page.</p>
+</div>
+</div></section>
+
+{% endblock %}
+
+{% block script %}
+<script>
+  document.getElementById("to-privacy").addEventListener("click", (event) => { event.preventDefault(); goTo(1); });
+</script>
+{% endblock %}

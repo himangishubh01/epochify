@@ -1,0 +1,7 @@
+{# Original cover art: a pattern for each decade, drawn with CSS #}
+{% macro cover(link, year, name, note) %}
+<a class="cover" href="{{ link }}" style="--tile: {{ year | colour }}">
+  <span class="art art-{{ year // 10 % 10 }}" aria-hidden="true"><b>{{ "%02d" | format(year % 100) }}s</b></span>
+  <strong>{{ name }}</strong><small>{{ note }}</small>
+</a>
+{% endmacro %}
