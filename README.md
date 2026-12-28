@@ -1,11 +1,14 @@
 <div align="center">
 
-![Epochify: what was playing the week you were born?](docs/banner.png)
+[![Epochify: what was playing the week you were born?](docs/banner.png)](https://epochify.vercel.app)
+
+### [▶ Try it live: epochify.vercel.app](https://epochify.vercel.app)
 
 ![Python](https://img.shields.io/badge/Python-3.11+-ff7aa8?style=for-the-badge&logo=python&logoColor=white&labelColor=170a35)
 ![Flask](https://img.shields.io/badge/Flask-3-bfa3ff?style=for-the-badge&logo=flask&logoColor=white&labelColor=170a35)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-7cc4ff?style=for-the-badge&logo=postgresql&logoColor=white&labelColor=170a35)
 ![Spotify API](https://img.shields.io/badge/Spotify-Web_API-5fd3bc?style=for-the-badge&logo=spotify&logoColor=white&labelColor=170a35)
+![Vercel](https://img.shields.io/badge/Live_on-Vercel-c8f169?style=for-the-badge&logo=vercel&logoColor=white&labelColor=170a35)
 
 **Pick any date since 1958, see that week's Hot 100, and turn it into a Spotify playlist.**
 
@@ -43,6 +46,7 @@
 | Music | Spotify Web API, through Spotipy |
 | Pages | Jinja, HTML, CSS and plain JavaScript |
 | Email codes | Gmail SMTP |
+| Hosting | Vercel, updated on every push |
 
 A few details I'm happy with:
 
